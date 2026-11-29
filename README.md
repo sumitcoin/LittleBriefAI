@@ -71,9 +71,25 @@ Run the validator against the fictional example from the repository root:
 | Deployment | Docker and cloud hosting |
 | Monitoring | Logs, metrics, alerts, and cost tracking |
 
+## Local database
+
+Apply the initial migration with PostgreSQL's `psql` client to an empty local development database. In the commands below, set `$database` to your connection string or local database name. Run the news response validator above before saving a draft.
+
+```powershell
+$database = 'littlebriefai_dev'
+psql -X -d $database -v ON_ERROR_STOP=1 -f db/001_initial.sql
+$source = [Convert]::ToBase64String([IO.File]::ReadAllBytes((Resolve-Path examples/news_source.json).Path))
+$draft = [Convert]::ToBase64String([IO.File]::ReadAllBytes((Resolve-Path examples/news_draft.json).Path))
+psql -X -d $database -v "source_input_b64=$source" -v "draft_b64=$draft" -f db/demo_news_retry.sql
+```
+
+The demo saves the fictional draft, retries the save against the same job, verifies the source link, and rolls back its sample rows. Each scheduled slot has one brief. A generation retry reuses the job for the same slot and prompt version, and a repeated save preserves the existing brief and editorial decision.
+
 ## Publishing and review policy
 
 Require manual approval for all generated content at launch. Keep sensitive news, questionable sources, images with unclear reuse rights, and failed validations in the review queue. Record source URLs, image licenses, generation history, and publishing audit logs. Set daily spending thresholds for automated jobs.
+
+See the [editorial policy](docs/editorial-policy.md) for source permissions, attribution, approval, and corrections.
 
 ## First milestone
 
