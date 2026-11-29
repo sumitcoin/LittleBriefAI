@@ -1,0 +1,22 @@
+{
+  "status": "draft",
+  "age_band": "8-10",
+  "topic": "Science",
+  "title": "Oak Lane School opens a rain garden",
+  "summary": "Oak Lane School opened a rain garden on Monday. Rainwater from the playground flows into the garden.",
+  "why_it_matters": "The garden gives rainwater from the playground a place to soak into the ground.",
+  "vocabulary": {
+    "term": "Soak",
+    "definition": "To move into something, like water going into soil."
+  },
+  "claims": [
+    {
+      "text": "Oak Lane School opened a rain garden on Monday.",
+      "source_ids": ["sample-1"]
+    },
+    {
+      "text": "The garden collects playground rainwater and lets it soak into the soil.",
+      "source_ids": ["sample-1"]
+    }
+  ]
+}

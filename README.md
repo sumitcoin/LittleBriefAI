@@ -2,6 +2,17 @@
 
 LittleBriefAI is a planned content automation engine for Little Brief. It will discover news, create age-appropriate news briefs, quizzes, original stories, and facts for children, and submit reviewed content through the existing Little Brief REST APIs.
 
+## Local setup
+
+Use Python 3.11 or later. From the repository root in PowerShell, create a virtual environment and run the content plan:
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\python.exe -m littlebriefai
+```
+
+The command reads [config/content.toml](config/content.toml) and prints the daily quotas and total. Use `--config path/to/content.toml` to inspect a different plan. The command runs with Python's standard library.
+
 ## Daily content targets
 
 | Content type | Posts per day |
@@ -12,7 +23,20 @@ LittleBriefAI is a planned content automation engine for Little Brief. It will d
 | Interesting facts | 2 |
 | **Total** | **10** |
 
-The roadmap targets approximately 300 posts per month and 3–4 original AI illustrations per day. Topics rotate across sports, science, technology, AI, space, and other child-appropriate subjects. The planned admin panel will support configurable quotas. Age groups and the rotation schedule will be defined in Week 1.
+The daily quotas apply across both age bands, **8–10** and **11–13**. Each post targets one band. The weekday rotation starts with science on Monday, technology on Tuesday, space on Wednesday, sports on Thursday, and general interest on Friday. This rotation sets topic priorities and leaves the daily quotas in place.
+
+The roadmap targets approximately 300 posts per month and 3–4 original AI illustrations per day. The planned admin panel will support configurable quotas.
+
+## News prompt and response validation
+
+The [news prompt](prompts/news_brief.md) uses the requested age band, topic, and source material to produce a `draft` or `needs_review` response under the [JSON schema](schemas/news_brief.schema.json). The validator checks the response shape, age band, topic, and cited source IDs. Editors still need to verify the factual claims against the sources.
+
+Run the validator against the fictional example from the repository root:
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install ".[validation]"
+.\.venv\Scripts\python.exe -m littlebriefai.validate_news examples/news_source.json examples/news_draft.json
+```
 
 ## Planned workflow
 

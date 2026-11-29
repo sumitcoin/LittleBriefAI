@@ -1,0 +1,15 @@
+[audience]
+age_bands = ["8-10", "11-13"]
+
+[topic_rotation]
+monday = "Science"
+tuesday = "Technology"
+wednesday = "Space"
+thursday = "Sports"
+friday = "General interest"
+
+[daily_quotas]
+news = 3
+quizzes = 3
+stories = 2
+facts = 2

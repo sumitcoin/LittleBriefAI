@@ -1,0 +1,10 @@
+{
+  "age_band": "8-10",
+  "topic": "Science",
+  "sources": [
+    {
+      "id": "sample-1",
+      "text": "Fictional example for local validation. Oak Lane School opened a rain garden on Monday. The school says the garden collects rainwater from its playground and lets it soak into the soil."
+    }
+  ]
+}
