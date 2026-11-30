@@ -51,6 +51,8 @@ Choose `news`, `quiz`, `story`, or `fact` to route a request. The input JSON inc
 
 News drafts contain a vocabulary explanation and one or two comprehension questions with answers. Quizzes include options, the correct answer, and an explanation. Facts include source IDs for their claims. A valid result is written to stdout as a draft or a review flag. Editors verify the content before approval.
 
+The [command](littlebriefai/generate.py) reads the request and prints the result. The [workflow](littlebriefai/workflow.py) selects a content node and validates its response. The [API adapter](littlebriefai/llm.py) sends the model request.
+
 ## Planned workflow
 
 1. **Plan the batch.** The scheduler assigns topics, age groups, and publishing rules to the daily content slots.
