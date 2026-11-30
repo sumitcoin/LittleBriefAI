@@ -7,7 +7,7 @@ from functools import partial
 from pathlib import Path
 
 from jsonschema import ValidationError
-from openai import OpenAIError
+from openai import APIStatusError, OpenAIError
 
 from .generation_models import GenerationInput
 from .llm import request_json
@@ -29,6 +29,13 @@ def main() -> None:
             "content_type": args.content_type,
             "request": request,
         })
+    except APIStatusError as error:
+        details = [f"HTTP {error.status_code}"]
+        if error.code:
+            details.append(f"code: {error.code}")
+        if error.param:
+            details.append(f"parameter: {error.param}")
+        parser.error(f"Model API request failed ({', '.join(details)})")
     except OpenAIError as error:
         parser.error(f"Model API request failed ({type(error).__name__})")
     except ValidationError as error:

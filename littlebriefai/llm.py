@@ -15,7 +15,7 @@ def request_json(model: str | None, instructions: str, payload: str) -> str:
         result = client.responses.create(
             model=model,
             instructions=instructions,
-            input=payload,
+            input=f"Return one JSON object for this request.\n\n{payload}",
             text={"format": {"type": "json_object"}},
             max_output_tokens=2000,
             store=False,
