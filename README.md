@@ -38,6 +38,19 @@ Run the validator against the fictional example from the repository root:
 .\.venv\Scripts\python.exe -m littlebriefai.validate_news examples/news_source.json examples/news_draft.json
 ```
 
+## Generate content with LangGraph
+
+From the repository root, install the generation dependencies. Set `OPENAI_API_KEY` in your shell using your local secret manager and set `OPENAI_MODEL` to a model available to your API project that supports JSON mode. Each generation request sends the supplied source text to the model API, so use material cleared for that purpose.
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install ".[generation]"
+.\.venv\Scripts\python.exe -m littlebriefai.generate news examples/news_source.json
+```
+
+Choose `news`, `quiz`, `story`, or `fact` to route a request. The input JSON includes `age_band`, `topic`, and an optional `sources` array with `id` and `text` fields. News and facts require source material to produce a draft. For a new quiz or fictional story, try `{"age_band":"8-10","topic":"Space"}` in a local JSON file.
+
+News drafts contain a vocabulary explanation and one or two comprehension questions with answers. Quizzes include options, the correct answer, and an explanation. Facts include source IDs for their claims. A valid result is written to stdout as a draft or a review flag. Editors verify the content before approval.
+
 ## Planned workflow
 
 1. **Plan the batch.** The scheduler assigns topics, age groups, and publishing rules to the daily content slots.

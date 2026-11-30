@@ -16,6 +16,20 @@
         "title": { "$ref": "#/$defs/text" },
         "summary": { "$ref": "#/$defs/text" },
         "why_it_matters": { "$ref": "#/$defs/text" },
+        "comprehension": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 2,
+          "items": {
+            "type": "object",
+            "required": ["question", "answer"],
+            "properties": {
+              "question": { "$ref": "#/$defs/text" },
+              "answer": { "$ref": "#/$defs/text" }
+            },
+            "additionalProperties": false
+          }
+        },
         "vocabulary": {
           "type": "object",
           "required": ["term", "definition"],

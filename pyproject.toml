@@ -11,6 +11,7 @@ requires-python = ">=3.11"
 
 [project.optional-dependencies]
 validation = ["jsonschema>=4,<5"]
+generation = ["jsonschema>=4,<5", "langgraph>=1,<2", "openai>=2,<3", "pydantic>=2,<3"]
 
 [project.scripts]
 littlebriefai = "littlebriefai.__main__:main"

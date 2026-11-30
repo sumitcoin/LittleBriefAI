@@ -5,6 +5,12 @@
   "title": "Oak Lane School opens a rain garden",
   "summary": "Oak Lane School opened a rain garden on Monday. Rainwater from the playground flows into the garden.",
   "why_it_matters": "The garden gives rainwater from the playground a place to soak into the ground.",
+  "comprehension": [
+    {
+      "question": "Where does the rainwater that enters the garden come from?",
+      "answer": "It comes from the playground."
+    }
+  ],
   "vocabulary": {
     "term": "Soak",
     "definition": "To move into something, like water going into soil."
