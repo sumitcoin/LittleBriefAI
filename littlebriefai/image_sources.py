@@ -8,6 +8,7 @@ import httpx
 
 
 COMMONS_API = "https://commons.wikimedia.org/w/api.php"
+# This allowlist maps accepted license names to their expected Creative Commons URLs.
 LICENSES = {
     "CC BY 4.0": "https://creativecommons.org/licenses/by/4.0/",
     "CC0": "https://creativecommons.org/publicdomain/zero/1.0/",
@@ -18,12 +19,14 @@ MAX_BYTES = 12 * 1024 * 1024
 
 
 def trusted_url(url: str, host: str) -> bool:
+    # Compare the parsed host as a whole. A URL containing the trusted name can still point elsewhere.
     parts = urlsplit(url)
     return parts.scheme == "https" and parts.netloc == host
 
 
 def screen_candidate(page: dict) -> dict | None:
     # Commons embeds HTML in these fields. Save plain text for the editorial record.
+    # next(iterator, default) takes the first item and uses the default if nothing is available.
     info = next(iter(page.get("imageinfo", [])), {})
     metadata = info.get("extmetadata", {})
 
@@ -31,6 +34,7 @@ def screen_candidate(page: dict) -> dict | None:
         value = metadata.get(name, {}).get("value", "")
         return " ".join(html.unescape(re.sub(r"<[^>]*>", "", value)).split())
 
+    # 1. Check that the reported license name and URL agree and screen for extra restrictions.
     license_name = field("LicenseShortName")
     license_url = field("LicenseUrl")
     canonical_url = LICENSES.get(license_name)
@@ -39,6 +43,7 @@ def screen_candidate(page: dict) -> dict | None:
     if field("Restrictions") or field("Permission") or field("NonFree").lower() in {"true", "yes", "1"}:
         return None
 
+    # 2. Use the requested attribution when supplied. Otherwise use the creator from the file page.
     creator = field("Artist")
     credit = field("Attribution") or creator
     if license_name == "CC BY 4.0" and (
@@ -46,6 +51,7 @@ def screen_candidate(page: dict) -> dict | None:
     ):
         return None
 
+    # 3. Check both destinations and the advertised file type and size before downloading.
     asset_url = info.get("url", "")
     source_url = info.get("descriptionurl", "")
     if not trusted_url(asset_url, "upload.wikimedia.org") or not trusted_url(source_url, "commons.wikimedia.org"):
@@ -53,6 +59,7 @@ def screen_candidate(page: dict) -> dict | None:
     if info.get("mime") not in IMAGE_TYPES or not 0 < info.get("size", 0) <= MAX_BYTES:
         return None
 
+    # 4. Assemble the source and credit for the editor. The draft still needs editorial review.
     title = page["title"].removeprefix("File:")
     attribution = " | ".join(filter(None, (title, credit, source_url, license_name, canonical_url)))
     return {
@@ -70,6 +77,7 @@ def screen_candidate(page: dict) -> dict | None:
 
 
 def search_commons(client: httpx.Client, query: str):
+    # Ask Commons for search results and each result's image metadata in the same request.
     response = client.get(COMMONS_API, params={
         "action": "query",
         "generator": "search",
@@ -87,7 +95,8 @@ def search_commons(client: httpx.Client, query: str):
     if "error" in result:
         raise ValueError("Wikimedia Commons returned a search error")
 
-    # The API supplies a search rank. Inspect candidates in that order.
+    # The lambda is a sort key, like Comparator.comparing in Java.
+    # yield hands back one eligible candidate at a time and resumes when the caller requests another.
     for page in sorted(result.get("query", {}).get("pages", []), key=lambda item: item.get("index", 0)):
         candidate = screen_candidate(page)
         if candidate:
@@ -101,6 +110,7 @@ def download_image(client: httpx.Client, url: str) -> bytes:
         response.raise_for_status()
         for chunk in response.iter_bytes(chunk_size=64 * 1024):
             data.extend(chunk)
+            # Enforce the limit on the actual response as well as the advertised file size.
             if len(data) > MAX_BYTES:
                 raise ValueError("Repository image exceeds the download size limit")
     return bytes(data)
