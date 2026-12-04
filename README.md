@@ -53,6 +53,21 @@ News drafts contain a vocabulary explanation and one or two comprehension questi
 
 The [command](littlebriefai/generate.py) reads the request and prints the result. The [workflow](littlebriefai/workflow.py) selects a content node and validates its response. The [API adapter](littlebriefai/llm.py) sends the model request.
 
+## Prepare an image for a draft
+
+Run from the repository root. The fictional draft below lets you try the image stage independently of text generation.
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install ".[images]"
+.\.venv\Scripts\python.exe -m littlebriefai.images examples/news_draft.json output/rain-garden --query "rain garden bioswale"
+```
+
+The command searches Wikimedia Commons and checks the candidate's file page, license URL, attribution, restrictions, and downloaded file. It accepts CC BY 4.0 and CC0 metadata. The output directory contains the image and `image.json` with its source, credit, license evidence, dimensions, and SHA-256 hash. The record includes the original draft's hash so you can match it back to the input file. Set `WIKIMEDIA_CONTACT` to your project contact URL or email when running this as an automated job.
+
+To enable the paid fallback, set `OPENAI_API_KEY` and append `--image-model gpt-image-2.5-flare` or specify another supported image model. Use a fresh output directory for each run. If no candidate passes and fallback is disabled, the command saves an `image.json` review record explaining why no image was selected. Generated artwork carries an AI label and provider details.
+
+Every record starts in editorial review. Check visual relevance, the source page for any additional rights or credit requirements, and the AI label before publishing. A search result can illustrate the topic even when it depicts a different place or event.
+
 ## Planned workflow
 
 1. **Plan the batch.** The scheduler assigns topics, age groups, and publishing rules to the daily content slots.

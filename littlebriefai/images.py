@@ -8,6 +8,7 @@ import json
 import os
 from datetime import UTC, datetime
 from pathlib import Path
+from tempfile import TemporaryDirectory
 
 import httpx
 from openai import APIStatusError, OpenAI, OpenAIError
@@ -72,6 +73,8 @@ def prepare_image(client: httpx.Client, query: str, image_model: str | None) -> 
             except (httpx.HTTPError, OSError, ValueError, Image.DecompressionBombError):
                 continue
             return data, {**candidate, **details, "kind": "repository_image"}
+    except httpx.HTTPStatusError as error:
+        return None, {"reason": f"Wikimedia Commons search returned HTTP {error.response.status_code}."}
     except (httpx.HTTPError, ValueError) as error:
         return None, {"reason": f"Wikimedia Commons search failed ({type(error).__name__})"}
 
@@ -103,7 +106,9 @@ def main() -> None:
         if args.output_dir.exists():
             raise ValueError("Choose a new output directory")
 
-        with httpx.Client(timeout=20, headers={"User-Agent": "LittleBriefAI/0.1 (editorial image search)"}) as client:
+        contact = os.getenv("WIKIMEDIA_CONTACT", "").strip()
+        user_agent = f"LittleBriefAI/0.1 ({contact})" if contact else "LittleBriefAI/0.1"
+        with httpx.Client(timeout=20, headers={"User-Agent": user_agent}) as client:
             data, metadata = prepare_image(client, query.strip(), args.image_model)
 
         # Store the source record beside the image. The draft hash links the exact input file.
@@ -113,11 +118,18 @@ def main() -> None:
             "draft_sha256": hashlib.sha256(draft_bytes).hexdigest(),
             "recorded_at": datetime.now(UTC).isoformat(),
         })
-        args.output_dir.mkdir(parents=True)
-        if data is not None:
-            (args.output_dir / metadata["filename"]).write_bytes(data)
+        args.output_dir.parent.mkdir(parents=True, exist_ok=True)
         record = args.output_dir / "image.json"
-        record.write_text(json.dumps(metadata, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+        # Stage the files together so an interrupted write does not leave a partial bundle.
+        with TemporaryDirectory(dir=args.output_dir.parent) as temporary:
+            bundle = Path(temporary) / "bundle"
+            bundle.mkdir()
+            if data is not None:
+                (bundle / metadata["filename"]).write_bytes(data)
+            (bundle / record.name).write_text(
+                json.dumps(metadata, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
+            )
+            bundle.rename(args.output_dir)
     except APIStatusError as error:
         parser.error(f"Image API request failed (HTTP {error.status_code}, code: {error.code})")
     except OpenAIError as error:
